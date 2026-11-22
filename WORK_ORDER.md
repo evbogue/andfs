@@ -19,9 +19,9 @@ Status: documentation only; implementation and compatibility acceptance remain o
 2. **Complete one bounded v1 compatibility slice.** Use A02's protocol specification and independent golden fixtures, the existing A03 reference conventions, and the relevant A08 negative cases. Include empty, short UTF-8, exact-chunk and multi-chunk inputs. Inspect the actual consumers before choosing new field names or changing exports.
    - [ ] Record each consumer's exact upstream/source revision and fixture provenance; compare manifest bytes, manifest/chunk hashes and reconstructed bytes.
    - [ ] Record missing and corrupt content separately. Correct the identical-bytes repair test before citing it as corruption coverage.
-3. **Hand off deliberately.** Reuse the fixtures in Wiredove and the Muse adapter; record the exact command/assertion and result for each consumer. Existing application-level media tests may supply evidence, but do not automatically close upstream tickets. Adopt upstream changes through reviewed pins rather than editing vendored copies.
+3. **Hand off deliberately.** Reuse the fixtures in Wiredove and record the exact command or assertion and its result. Existing application-level media tests may supply evidence, but do not automatically close upstream tickets. Adopt upstream changes through reviewed pins rather than editing vendored copies.
 
-**Ownership:** AndFS owns byte identity, verification and core storage/source contracts. Wiredove and the adapter own their upload authorization, signed message integration and media presentation; evbogue.com owns its retained data and gateway. Track failures at the layer that causes them.
+**Ownership:** AndFS owns byte identity, verification and core storage/source contracts. Wiredove owns upload authorization, signed message integration, and media presentation. evbogue.com owns its retained data and gateway. Track failures at the layer that causes them.
 
 **Stop point:** a green reproducible baseline plus the compatibility evidence/handoff, or a focused blocker with reproduction details. This slice does not close all of A02/A03/A08 unless their full acceptance criteria pass. Resume A04–A09 deliberately afterward. Hardened standalone HTTP services and the CLI remain 1.0 work; directories, lifecycle tooling, encryption, explorer polish and new transports remain later work.
 
@@ -32,7 +32,7 @@ AndFS owns byte identity and verification. Wiredove owns upload authorization an
 - [ ] Record the exact upstream revision vendored by Wiredove and compare it with this checkout before proposing changes. Preserve v1 serialization, ordered chunks, hash encoding, and metadata outside byte identity.
 - [ ] Add or identify small portable fixtures for empty bytes, a small file, and a multi-chunk file, including expected manifest bytes/hash and chunk hashes. Derive expectations independently of the code under test.
 - [ ] Exercise missing and corrupt manifests/chunks, reconstruction, and streaming against the appropriate current work-order tickets. Fix the known identical-bytes corruption test under A08 rather than counting it as corruption evidence.
-- [ ] Hand the fixture set and verified import/API examples to Wiredove and the adapter. Application repositories own their upload, retention, range-serving, and cross-origin acceptance checks; report defects at the responsible layer.
+- [ ] Hand the fixture set and verified import/API examples to Wiredove. Application repositories own their upload, retention, range-serving, and cross-origin acceptance checks; report defects at the responsible layer.
 
 **Acceptance:** fixtures reproduce across the consuming clients; tampered bytes and unavailable blocks have distinct outcomes; successful reconstruction matches the original bytes. Run the repository’s prescribed formatting/check commands for any implementation change and document limitations without implying network retention or production security.
 
@@ -40,7 +40,7 @@ AndFS owns byte identity and verification. Wiredove owns upload authorization an
 
 **Stop point:** the shared media fixture/compatibility handoff is complete, or a specific upstream blocker has a focused ticket. Continue the original board one ticket at a time only when needed. General CLI work, peer transport expansion, garbage collection, and protocol changes do not block the interactive timeline unless an observed defect proves otherwise.
 
-Coordination: `../wiredove/WORK_ORDER.md`, `../muse-wiredove-adapter/REVIEW_FOLLOWUP_WORK_ORDER.md` (local workspace references).
+See the Wiredove work order at `../wiredove/WORK_ORDER.md`.
 
 ---
 
