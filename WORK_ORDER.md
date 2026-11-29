@@ -1,18 +1,12 @@
 # AndFS Ultimate Work Order
 
-## Current priority — sustainable internet fame, 2026-10-29
-
-Status: planned; this documentation update does not complete implementation or authorize deployment.
-
-**Research purpose:** learn whether publishing on Ev’s own domain, with portable authorship and accessible conversations, leads to repeat recognition, relationships, collaborations, and opportunities at a sustainable cost in time.
-
-**Shared first milestone:** a visitor reads Ev’s Wiredove posts on evbogue.com, opens a conversation, replies without leaving the site, and can reload the same conversation. The reply is also retrievable in Wiredove. Reading requires no identity setup. Validate writes with disposable identities and isolated local services before any separately authorized public release.
+## Current priority — v1 compatibility
 
 ### Sequencing decision — 2026-11-06
 
 Status: documentation only; implementation and compatibility acceptance remain open.
 
-**Why this order:** publishing clients already depend on AndFS v1. Establish reproducible checks and shared byte-level evidence before changing the core. A successful local round trip alone cannot prove interoperability, and a matching hash cannot prove remote retention or retrieval. The publishing milestone needs a verified compatibility handoff; it does not require completing the standalone AndFS 1.0 roadmap.
+**Why this order:** publishing clients already depend on AndFS v1. Establish reproducible checks and shared byte-level evidence before changing the core. A successful local round trip alone cannot prove interoperability, and a matching hash cannot prove remote retention or retrieval. A compatibility handoff does not require completing the standalone AndFS 1.0 roadmap.
 
 1. **Restore the check baseline first.** The [November 4 hosted check](https://github.com/evbogue/andfs/actions/runs/41916030578) failed during frozen typechecking on an integrity mismatch for `https://cdn.jsdelivr.net/npm/idb@8/+esm`, before tests ran. Inspect the resolved dependency bytes and import chain, then use a reviewed exact version or vendored source while preserving direct browser imports. Do not simply delete the lockfile or accept a new hash without review. Keep A01's historical completion record, but record this regression separately.
    - [ ] Run `deno task check` with Deno 2.7.13 and a fresh dependency cache; confirm checking leaves tracked files unchanged and record the resulting hosted run.
@@ -38,9 +32,7 @@ AndFS owns byte identity and verification. Wiredove owns upload authorization an
 
 **Deliver:** fixture provenance, actual tested revisions, checks, and a short compatibility note. Do not edit Wiredove’s vendored files in place; any later upstream adoption must be deliberate and pinned.
 
-**Stop point:** the shared media fixture/compatibility handoff is complete, or a specific upstream blocker has a focused ticket. Continue the original board one ticket at a time only when needed. General CLI work, peer transport expansion, garbage collection, and protocol changes do not block the interactive timeline unless an observed defect proves otherwise.
-
-See the Wiredove work order at `../wiredove/WORK_ORDER.md`.
+**Stop point:** the shared media fixture/compatibility handoff is complete, or a specific upstream blocker has a focused ticket. Continue the original board one ticket at a time only when needed. General CLI work, peer transport expansion, garbage collection, and protocol changes are separate from this compatibility slice.
 
 ---
 
