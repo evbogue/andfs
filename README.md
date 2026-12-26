@@ -4,7 +4,7 @@ Store bytes in chunks, identify a file with one hash, and verify its contents wh
 
 AndFS is an early JavaScript prototype for browsers and Deno. It splits files into 256 KiB chunks, hashes each chunk with SHA-256, and stores an ordered JSON manifest under its own hash. Hashes use URL-safe base64 without padding. Filenames and MIME types are not part of the content identity.
 
-**Working today:** local browser add/recreate, a streaming core, storage adapters, and a development server that reads blocks from disk. **Still planned:** browser-to-server upload, a dependable CLI, and an agreed [anproto](https://github.com/evbogue/anproto) reference format. See [WORK_ORDER.md](WORK_ORDER.md) for the active compatibility checks.
+**Working today:** local browser add/recreate, a streaming core, storage adapters, and a development server that reads blocks from disk. **Still planned:** browser-to-server upload, a dependable CLI, and an agreed [anproto](https://github.com/evbogue/anproto) reference format.
 
 ## Try the browser demo
 
@@ -161,7 +161,7 @@ JavaScript checking currently permits implicit types and untyped catch variables
 
 Direct dependencies are pinned, with transitive dependencies recorded in `deno.lock`. For an intentional update, edit the version, run `deno check --frozen=false *.js`, review the lockfile, then run the full check. Browsers do not enforce Deno's lockfile on upstream CDN imports.
 
-CI runs `deno task check`. The suite currently covers core round trips, ranges, malformed manifests, and async compatibility. Its existing corruption-recovery test needs correction, as tracked in the compatibility order. Browser upload/copy/recreate has been manually smoke-tested; automated browser, HTTP, CLI, and full cross-device coverage remain unverified. Passing checks is not a claim of production readiness.
+CI runs `deno task check`. The suite currently covers core round trips, ranges, malformed manifests, and async compatibility. Its existing corruption-recovery test needs correction. Browser upload/copy/recreate has been manually smoke-tested; automated browser, HTTP, CLI, and full cross-device coverage remain unverified. Passing checks is not a claim of production readiness.
 
 ## Project map
 
@@ -178,7 +178,6 @@ CI runs `deno task check`. The suite currently covers core round trips, ranges, 
 | `frontend.js`, `index.html`         | Browser demo                                                                |
 | `cli.js`                            | Legacy CLI prototype                                                        |
 | `andfs.test.js`                     | Current automated tests                                                     |
-| `WORK_ORDER.md`                     | Current v1 compatibility checks                              |
 | `AGENTS.md`                         | Contributor workflow and guardrails                                         |
 
 Licensed under the [MIT License](LICENSE).

@@ -4,8 +4,8 @@
 
 - AndFS means **And File System**: store bytes anywhere, identify them once, retrieve and verify them everywhere. Keep the implementation small.
 - The user has ADHD. Lead with the outcome, use short updates, and surface only the few decisions that matter now. For a requested review, give concrete improvements before implementing. When implementation is authorized, complete it without repeated confirmation.
-- Read the relevant ticket in `WORK_ORDER.md`. Work on one implementation ticket at a time, honor its acceptance checks and stop point, and park unrelated ideas. An explicit user-requested fix may take priority without advancing the whole milestone.
-- Do not start the next ticket automatically. Do not add architecture, dependencies, or polished explorer features merely because they appear in the Later list.
+- Work on one implementation ticket at a time, honor its acceptance checks and stop point, and park unrelated ideas. An explicit user-requested fix may take priority without advancing the whole milestone.
+- Do not start the next ticket automatically. Do not add architecture, dependencies, or polished explorer features without a concrete need.
 
 ## Keep claims aligned with the code
 
@@ -37,7 +37,7 @@
 - Follow the configured single-quote/no-semicolon style. Run `deno task fmt` after edits and `deno task check` before committing. Keep `check` non-mutating and frozen-lockfile checks enabled.
 - JavaScript types are currently gradual. Tighten contracts in the appropriate ticket; do not claim complete type safety or suppress new errors broadly to get a green check.
 - Add focused tests for behavioral changes. For small presentation-only edits, use an observable browser check instead of tests that mirror markup. Verify affected controls and reconstruction when editing the demo.
-- Tests must exercise what their names claim. The existing corruption-recovery test writes identical bytes; the compatibility order tracks fixing it. Do not count it as proof of corruption handling.
+- Tests must exercise what their names claim. The existing corruption-recovery test writes identical bytes. Do not count it as proof of corruption handling.
 - Start the demo from this repository root with `deno task serve`; verify the response before giving the user a URL. Prefer `http://127.0.0.1:8000/` for this demo.
 - If the wrong application appears, inspect the listening process, page origin, cache, and service-worker possibility. Do not kill an unrelated server blindly. Changing between localhost and 127.0.0.1 also changes browser storage origin.
 - The current server binds all interfaces and statically serves the repository. Do not describe it as production-safe or publicly deploy it as-is. Follow Milestone 2 for server hardening.
