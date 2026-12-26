@@ -152,6 +152,7 @@ The documented disk-store example above is the current server demonstration. A s
 ## Development
 
 ```sh
+npm ci --ignore-scripts
 deno task check
 ```
 
@@ -159,7 +160,7 @@ This checks formatting, lints, type-checks all root JavaScript modules, and runs
 
 JavaScript checking currently permits implicit types and untyped catch variables. Direct URL imports are allowed for browser compatibility, and intentional async APIs use explained local lint exceptions to preserve promise/rejection behavior.
 
-Direct dependencies are pinned, with transitive dependencies recorded in `deno.lock`. For an intentional update, edit the version, run `deno check --frozen=false *.js`, review the lockfile, then run the full check. Browsers do not enforce Deno's lockfile on upstream CDN imports.
+Direct dependencies are pinned, with transitive dependencies recorded in `deno.lock`. For an intentional update, edit the version, run `deno check --frozen=false *.js`, review the lockfile, then run the full check. Browsers do not enforce Deno's lockfile on upstream CDN imports. Deno maps the legacy APDS/ANProto CDN entry points to their previously locked concrete modules and the floating idb alias to the locked exact version. This avoids mutable CDN entry-point and version-alias responses without accepting new dependency hashes.
 
 CI runs `deno task check`. The suite currently covers core round trips, ranges, malformed manifests, and async compatibility. Its existing corruption-recovery test needs correction. Browser upload/copy/recreate has been manually smoke-tested; automated browser, HTTP, CLI, and full cross-device coverage remain unverified. Passing checks is not a claim of production readiness.
 
