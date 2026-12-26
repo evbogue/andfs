@@ -25,7 +25,7 @@
 
 ## Core and compatibility
 
-- Keep new core logic independent of APDS, HTTP, IndexedDB, disk, and the UI. Existing legacy APDS coupling is debt tracked in the work order; do not expand it or silently reorganize modules during an unrelated fix.
+- Keep new core logic independent of APDS, HTTP, IndexedDB, disk, and the UI. The legacy exports still use APDS; do not expand it or silently reorganize modules during an unrelated fix.
 - Verify blocks before returning or caching bytes from a source. Preserve ordered chunks, manifest serialization, hash encoding, and range semantics unless protocol work explicitly changes them.
 - Keep streaming available. Whole-file buffering may be a documented convenience, never the only core path.
 - Preserve promise returns and rejection semantics when fixing lint. Removing `async` can break callers even if existing `await` expressions still work.
@@ -37,7 +37,7 @@
 - Follow the configured single-quote/no-semicolon style. Run `deno task fmt` after edits and `deno task check` before committing. Keep `check` non-mutating and frozen-lockfile checks enabled.
 - JavaScript types are currently gradual. Tighten contracts in the appropriate ticket; do not claim complete type safety or suppress new errors broadly to get a green check.
 - Add focused tests for behavioral changes. For small presentation-only edits, use an observable browser check instead of tests that mirror markup. Verify affected controls and reconstruction when editing the demo.
-- Tests must exercise what their names claim. The existing corruption-recovery test writes identical bytes; A08 tracks fixing it. Do not count it as proof of corruption handling.
+- Tests must exercise what their names claim. The existing corruption-recovery test writes identical bytes; the compatibility order tracks fixing it. Do not count it as proof of corruption handling.
 - Start the demo from this repository root with `deno task serve`; verify the response before giving the user a URL. Prefer `http://127.0.0.1:8000/` for this demo.
 - If the wrong application appears, inspect the listening process, page origin, cache, and service-worker possibility. Do not kill an unrelated server blindly. Changing between localhost and 127.0.0.1 also changes browser storage origin.
 - The current server binds all interfaces and statically serves the repository. Do not describe it as production-safe or publicly deploy it as-is. Follow Milestone 2 for server hardening.

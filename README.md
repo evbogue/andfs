@@ -4,7 +4,7 @@ Store bytes in chunks, identify a file with one hash, and verify its contents wh
 
 AndFS is an early JavaScript prototype for browsers and Deno. It splits files into 256 KiB chunks, hashes each chunk with SHA-256, and stores an ordered JSON manifest under its own hash. Hashes use URL-safe base64 without padding. Filenames and MIME types are not part of the content identity.
 
-**Working today:** local browser add/recreate, a streaming core, storage adapters, and a development server that reads blocks from disk. **Still planned:** browser-to-server upload, a dependable CLI, and an agreed [anproto](https://github.com/evbogue/anproto) reference format. See [WORK_ORDER.md](WORK_ORDER.md) for the implementation sequence.
+**Working today:** local browser add/recreate, a streaming core, storage adapters, and a development server that reads blocks from disk. **Still planned:** browser-to-server upload, a dependable CLI, and an agreed [anproto](https://github.com/evbogue/anproto) reference format. See [WORK_ORDER.md](WORK_ORDER.md) for the active compatibility checks.
 
 ## Try the browser demo
 
@@ -61,7 +61,7 @@ const stream = files.read(added.manifestHash, { start: 0, end: 5 })
 console.log(await new Response(stream).text()) // Hello
 ```
 
-`add()` accepts a `Blob`/`File`, `Uint8Array`, `ArrayBuffer`, or readable byte stream. The current format allows up to 16,384 chunks (4 GiB). `read()` returns a verified `ReadableStream`; `get()` collects the full file into a `Uint8Array`. `manifest(hash)` reads the parsed manifest. Operations accept options such as `signal`; add/read also accept progress callbacks, whose reporting still needs the corrections tracked in A07.
+`add()` accepts a `Blob`/`File`, `Uint8Array`, `ArrayBuffer`, or readable byte stream. The current format allows up to 16,384 chunks (4 GiB). `read()` returns a verified `ReadableStream`; `get()` collects the full file into a `Uint8Array`. `manifest(hash)` reads the parsed manifest. Operations accept options such as `signal`; add/read also accept progress callbacks, whose reporting still needs more precise progress reporting.
 
 The result of `add()` includes:
 
@@ -71,7 +71,7 @@ The result of `add()` includes:
 
 Use `parseManifest(added.manifest)` to inspect chunk hashes. The demo displays hashes and a short summary instead of dumping these internal return fields.
 
-Missing or corrupt content causes reads to fail if no configured source supplies verified bytes. Error types, source limits, cancellation edge cases, and precise adapter contracts are still being hardened. The existing legacy `add()`/`get()` exports share APDS state; use explicit `createAndFS({ store })` instances for new integrations. Separating the legacy global state is planned in A05.
+Missing or corrupt content causes reads to fail if no configured source supplies verified bytes. Error types, source limits, cancellation edge cases, and precise adapter contracts are still being hardened. The existing legacy `add()`/`get()` exports share APDS state; use explicit `createAndFS({ store })` instances for new integrations.
 
 ## Try disk storage and HTTP reads
 
@@ -157,11 +157,11 @@ deno task check
 
 This checks formatting, lints, type-checks all root JavaScript modules, and runs tests using a frozen lockfile. It does not rewrite source or the lockfile. `deno task fmt` applies formatting; `lint`, `typecheck`, and `test` can run separately. First-time dependency downloads need internet access; the current tests need no runtime network or filesystem permissions.
 
-JavaScript checking currently permits implicit types and untyped catch variables. A04 will tighten public contracts. Direct URL imports are allowed for browser compatibility, and intentional async APIs use explained local lint exceptions to preserve promise/rejection behavior.
+JavaScript checking currently permits implicit types and untyped catch variables. Direct URL imports are allowed for browser compatibility, and intentional async APIs use explained local lint exceptions to preserve promise/rejection behavior.
 
 Direct dependencies are pinned, with transitive dependencies recorded in `deno.lock`. For an intentional update, edit the version, run `deno check --frozen=false *.js`, review the lockfile, then run the full check. Browsers do not enforce Deno's lockfile on upstream CDN imports.
 
-CI runs `deno task check`. The suite currently covers core round trips, ranges, malformed manifests, and async compatibility. Its existing corruption-recovery test needs correction, as tracked in A08. Browser upload/copy/recreate has been manually smoke-tested; automated browser, HTTP, CLI, and full cross-device coverage remain on the work board. Passing checks is not a claim of production readiness.
+CI runs `deno task check`. The suite currently covers core round trips, ranges, malformed manifests, and async compatibility. Its existing corruption-recovery test needs correction, as tracked in the compatibility order. Browser upload/copy/recreate has been manually smoke-tested; automated browser, HTTP, CLI, and full cross-device coverage remain unverified. Passing checks is not a claim of production readiness.
 
 ## Project map
 
@@ -178,7 +178,7 @@ CI runs `deno task check`. The suite currently covers core round trips, ranges, 
 | `frontend.js`, `index.html`         | Browser demo                                                                |
 | `cli.js`                            | Legacy CLI prototype                                                        |
 | `andfs.test.js`                     | Current automated tests                                                     |
-| `WORK_ORDER.md`                     | Milestones, acceptance checks, and stop points                              |
+| `WORK_ORDER.md`                     | Current v1 compatibility checks                              |
 | `AGENTS.md`                         | Contributor workflow and guardrails                                         |
 
 Licensed under the [MIT License](LICENSE).
