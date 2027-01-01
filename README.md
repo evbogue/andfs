@@ -182,3 +182,18 @@ CI runs `deno task check`. The suite currently covers core round trips, ranges, 
 | `AGENTS.md`                         | Contributor workflow and guardrails                                         |
 
 Licensed under the [MIT License](LICENSE).
+
+## Get the source
+
+Clone the signed source history with Git:
+
+```sh
+git clone https://anproto.com/git/QG9_uA7AQFP0knfodMsqtMOqTpb5eF9AfB-DX5yVXYw.git andfs
+```
+
+With a local APDS relay and the `git-remote-anproto` helper from [APDS](https://anproto.com/#git/ED1ltVKDC7TuRI-AW32V24gOIWuQ8_gVEa_KHHe3Jsg),
+clone, pull and push directly between ANProto peers:
+
+```sh
+git clone anproto://QG9_uA7AQFP0knfodMsqtMOqTpb5eF9AfB-DX5yVXYw andfs
+```
