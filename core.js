@@ -261,7 +261,7 @@ export function createAndFS({ store, sources = [], timeoutMs = 8000 } = {}) {
 }
 
 // Compatibility adapter for APDS, which currently stores text values.
-// deno-lint-ignore require-await -- Public compatibility API must remain async.
+// Public compatibility API must remain async.
 export async function apdsAndFS(apds) {
   const encode = base64
   const decode = (value) =>

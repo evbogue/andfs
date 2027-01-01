@@ -3,16 +3,16 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
-    "peer": "node peer-server-node.js"
+    "start": "node serve.js",
+    "peer": "node peer-server.js",
+    "test": "node --test andfs.test.js node.test.js",
+    "check": "for file in *.js; do node --check \"$file\" || exit 1; done && npm test"
   },
   "dependencies": {
     "trystero": "0.25.3",
     "werift": "0.24.4"
-  },
-  "devDependencies": {
-    "@types/node": "20.19.43"
   }
 }

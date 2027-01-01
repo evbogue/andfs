@@ -29,18 +29,18 @@
 - Verify blocks before returning or caching bytes from a source. Preserve ordered chunks, manifest serialization, hash encoding, and range semantics unless protocol work explicitly changes them.
 - Keep streaming available. Whole-file buffering may be a documented convenience, never the only core path.
 - Preserve promise returns and rejection semantics when fixing lint. Removing `async` can break callers even if existing `await` expressions still work.
-- Pin direct dependencies and review lockfile changes. Preserve direct browser-compatible imports. Do not assume a Deno import map or lockfile also governs browser execution.
+- Pin direct dependencies and review lockfile changes. Preserve direct browser-compatible imports. Do not assume a lockfile also governs browser execution.
 
 ## Validation and local demo
 
-- Use Deno 2.7.13 unless updating the runtime is part of the task; update README and CI together when changing it.
-- Follow the configured single-quote/no-semicolon style. Run `deno task fmt` after edits and `deno task check` before committing. Keep `check` non-mutating and frozen-lockfile checks enabled.
-- JavaScript types are currently gradual. Tighten contracts in the appropriate ticket; do not claim complete type safety or suppress new errors broadly to get a green check.
+- Use Node.js 22 or newer; update README, `package.json` and CI together when changing supported versions.
+- Follow the existing single-quote/no-semicolon style. Run `npm run check` before committing. Keep `check` non-mutating.
+- There is no type checker. Keep the existing JSDoc types accurate and do not claim type safety.
 - Add focused tests for behavioral changes. For small presentation-only edits, use an observable browser check instead of tests that mirror markup. Verify affected controls and reconstruction when editing the demo.
 - Tests must exercise what their names claim. The existing corruption-recovery test writes identical bytes. Do not count it as proof of corruption handling.
-- Start the demo from this repository root with `deno task serve`; verify the response before giving the user a URL. Prefer `http://127.0.0.1:8000/` for this demo.
+- Start the demo from this repository root with `npm start`; verify the response before giving the user a URL. Prefer `http://127.0.0.1:8000/` for this demo.
 - If the wrong application appears, inspect the listening process, page origin, cache, and service-worker possibility. Do not kill an unrelated server blindly. Changing between localhost and 127.0.0.1 also changes browser storage origin.
-- The current server binds all interfaces and statically serves the repository. Do not describe it as production-safe or publicly deploy it as-is. Follow Milestone 2 for server hardening.
+- The development server listens on loopback and serves only the demo files and stored content. It has no authentication. Do not describe it as production-safe or publicly deploy it as-is. Follow Milestone 2 for server hardening.
 
 ## Finish and Git
 

@@ -2,14 +2,12 @@ import { validHash } from './andfs.js'
 
 export function memoryStore() {
   const blocks = new Map()
+  // Async methods preserve promise returns and rejection semantics.
   return {
-    // deno-lint-ignore require-await -- Preserve promise returns and rejection semantics.
     get: async (id) => blocks.get(id)?.slice(),
-    // deno-lint-ignore require-await -- Preserve promise returns and rejection semantics.
     put: async (id, bytes) => {
       blocks.set(id, bytes.slice())
     },
-    // deno-lint-ignore require-await -- Preserve promise returns and rejection semantics.
     has: async (id) => blocks.has(id),
   }
 }

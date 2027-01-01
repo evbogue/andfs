@@ -2,16 +2,16 @@
 
 Store bytes in chunks, identify a file with one hash, and verify its contents when reading it back.
 
-AndFS is an early JavaScript prototype for browsers and Deno. It splits files into 256 KiB chunks, hashes each chunk with SHA-256, and stores an ordered JSON manifest under its own hash. Hashes use URL-safe base64 without padding. Filenames and MIME types are not part of the content identity.
+AndFS is an early JavaScript prototype for browsers and Node.js. It splits files into 256 KiB chunks, hashes each chunk with SHA-256, and stores an ordered JSON manifest under its own hash. Hashes use URL-safe base64 without padding. Filenames and MIME types are not part of the content identity.
 
-**Working today:** local browser add/recreate, a streaming core, storage adapters, and a development server that reads blocks from disk. **Still planned:** browser-to-server upload, a dependable CLI, and an agreed [anproto](https://github.com/evbogue/anproto) reference format.
+**Working today:** local browser add/recreate, a streaming core, storage adapters, and a development server that reads blocks from disk. **Still planned:** browser-to-server upload, a streaming CLI, and an agreed [anproto](https://github.com/evbogue/anproto) reference format.
 
 ## Try the browser demo
 
-Use **Deno 2.7.13**, the version used by CI. From this repository's root:
+Use Node.js 22 or newer. From this repository's root:
 
 ```sh
-deno task serve
+npm start
 ```
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
@@ -25,7 +25,7 @@ The demo accepts images, video, audio, and text files. Its upload button adds co
 
 If you see another project's page, check the listening process and the URL before stopping any server. `localhost` and `127.0.0.1` are different browser origins: an old cache or service worker on one can show stale content, and their browser storage is separate.
 
-The development server binds to all interfaces on port 8000 and serves the repository directory, including paths that may contain source or stored data. It has no authentication or production isolation. Run it only in a trusted development environment. Dependencies load from external CDNs; offline startup is not guaranteed.
+The development server listens on `127.0.0.1:8000`. Set `HOST` and `PORT` to change that. It serves the demo's own pages and modules, plus stored files by hash. It has no authentication, so run it only in a trusted development environment. Browser dependencies load from external CDNs; offline startup is not guaranteed.
 
 ## Browser storage and server storage are separate
 
@@ -41,7 +41,7 @@ Copying a manifest hash does not transfer its blocks. Another device needs a sou
 
 ## Use the core
 
-Run this as a JavaScript module in Deno from the repository root, or adapt the relative imports for a browser module:
+Save this as an `.mjs` file in the repository root and run it with `node`, or adapt the relative imports for a browser module:
 
 ```js
 import { createAndFS, parseManifest } from './andfs.js'
@@ -80,7 +80,7 @@ The server opens `./andfs-data` by default. Set `ANDFS_DATA` to use a different 
 To seed the default server store with a small file, run this from the repository root:
 
 ```sh
-deno eval --frozen '
+node --input-type=module -e '
 import { createAndFS } from "./andfs.js"
 import { diskStore } from "./stores.js"
 const files = createAndFS({ store: await diskStore("./andfs-data") })
@@ -89,7 +89,7 @@ console.log(added.manifestHash)
 '
 ```
 
-With `deno task serve` running, paste the printed hash below:
+With `npm start` running, paste the printed hash below:
 
 ```sh
 MANIFEST_HASH='paste-the-printed-hash-here'
@@ -107,62 +107,65 @@ Your own client can combine `createAndFS({ store, sources: [httpSource(baseURL)]
 
 ## Try a Trystero browser-to-server peer transfer
 
-This example uses Trystero for peer discovery and WebRTC data transfer. The Deno and Node.js server peers use Trystero's documented `werift` WebRTC connector. AndFS remains responsible for the manifest, chunk order, and verifying each block before it is cached or returned. The Deno `peer` task grants network, disk, environment, and network-interface access for Trystero and `werift`. Node.js 20 or newer is required for the Node peer. This is a small demo, not a durable peer network or production server configuration.
+This example uses Trystero for peer discovery and WebRTC data transfer. The server peer uses Trystero's documented `werift` WebRTC connector. AndFS remains responsible for the manifest, chunk order, and verifying each block before it is cached or returned. This is a small demo, not a durable peer network or production server configuration.
 
 First add a file to the server's disk store and copy the printed manifest hash:
 
 ```sh
-deno eval --frozen '
+node --input-type=module -e '
+import { readFile } from "node:fs/promises"
 import { createAndFS } from "./andfs.js"
 import { diskStore } from "./stores.js"
 const files = createAndFS({ store: await diskStore("./andfs-data") })
-const result = await files.add(await Deno.readFile("./README.md"))
+const result = await files.add(await readFile("./README.md"))
 console.log(result.manifestHash)
 '
 ```
 
-Start the regular demo server to serve the browser page. Start either peer implementation in a second terminal, using the printed hash:
-
-```sh
-deno task serve
-deno task peer YOUR_MANIFEST_HASH
-```
-
-Or use the Node.js peer with the same shared disk store and room:
+Install the peer's dependencies and start the demo server, which serves the browser page:
 
 ```sh
 npm ci
+npm start
+```
+
+Start the peer in a second terminal, using the printed hash:
+
+```sh
 npm run peer -- YOUR_MANIFEST_HASH
 ```
 
-Run one peer implementation at a time. The Node.js process provides the Trystero peer; `deno task serve` still serves the demo page and HTTP endpoints.
-
 Open [http://127.0.0.1:8000/peer-client.html](http://127.0.0.1:8000/peer-client.html) in a browser. Enter the hash and choose **Download from server** to retrieve the seeded file. To transfer in the other direction, choose a browser file and click **Share with server**; the active peer requests its manifest and chunks from the browser, verifies them through AndFS, and stores them in `andfs-data/blocks/`. Both peers join the same demo room. The browser offers a reconstructed download only after every requested block has been verified.
 
-The browser can use either the Deno or Node.js peer. Client uploads are stored by whichever peer implementation is running.
+Client uploads are stored by the running peer.
 
 The default Trystero package uses Nostr for peer discovery; file bytes travel over the WebRTC connection after peers connect. Both sides need outbound network access, and some network pairs may need a TURN relay. This demo uses public signaling and has no access control: anyone who joins its room can request the server's seeded file or offer files to the server. Do not use it to expose private content.
 
-## CLI status
+## CLI
 
-`cli.js` is a legacy APDS-based prototype with `add` and `get` branches, including experimental directory handling. It buffers files, prints progress and results together, and expects a saved manifest-tree JSON file for restore. Its add output is not a dependable machine-readable input for get. Directory restore is not hardened against hostile paths.
+Store a file or directory in `./andfs-data` (or `ANDFS_DATA`) and save its manifest:
 
-The documented disk-store example above is the current server demonstration. A streaming CLI with `inspect`, `verify`, `push`, and `pull` is planned; those commands do not exist yet.
+```sh
+node cli.js add ./photos > photos.json
+node cli.js get photos.json ./restored
+```
+
+`get` needs the same store. Each file is buffered in memory. A streaming CLI with `inspect`, `verify`, `push`, and `pull` is planned; those commands do not exist yet.
 
 ## Development
 
 ```sh
 npm ci --ignore-scripts
-deno task check
+npm run check
 ```
 
-This checks formatting, lints, type-checks all root JavaScript modules, and runs tests using a frozen lockfile. It does not rewrite source or the lockfile. `deno task fmt` applies formatting; `lint`, `typecheck`, and `test` can run separately. First-time dependency downloads need internet access; the current tests need no runtime network or filesystem permissions.
+This checks the syntax of all root JavaScript modules and runs the tests. The tests need no network access beyond loopback.
 
-JavaScript checking currently permits implicit types and untyped catch variables. Direct URL imports are allowed for browser compatibility, and intentional async APIs use explained local lint exceptions to preserve promise/rejection behavior.
+Direct URL imports are allowed for browser compatibility, and some APIs are intentionally async to preserve promise/rejection behavior.
 
-Direct dependencies are pinned, with transitive dependencies recorded in `deno.lock`. For an intentional update, edit the version, run `deno check --frozen=false *.js`, review the lockfile, then run the full check. Browsers do not enforce Deno's lockfile on upstream CDN imports. Deno maps the legacy APDS/ANProto CDN entry points to their previously locked concrete modules and the floating idb alias to the locked exact version. This avoids mutable CDN entry-point and version-alias responses without accepting new dependency hashes.
+Direct dependencies are pinned, with transitive dependencies recorded in `package-lock.json`. For an intentional update, edit the version, run `npm install`, review the lockfile, then run the full check. The lockfile does not govern CDN imports in the browser.
 
-CI runs `deno task check`. The suite currently covers core round trips, ranges, malformed manifests, and async compatibility. Its existing corruption-recovery test needs correction. Browser upload/copy/recreate has been manually smoke-tested; automated browser, HTTP, CLI, and full cross-device coverage remain unverified. Passing checks is not a claim of production readiness.
+CI runs `npm run check` on Node.js 22 and 24. The suite covers core round trips, ranges, malformed manifests, async compatibility, the CLI, and the development server. Its existing corruption-recovery test needs correction. Browser upload/copy/recreate has been manually smoke-tested; automated browser and full cross-device coverage remain unverified. Passing checks is not a claim of production readiness.
 
 ## Project map
 
@@ -172,12 +175,11 @@ CI runs `deno task check`. The suite currently covers core round trips, ranges, 
 | `stores.js`                         | Memory, IndexedDB, and disk adapters                                        |
 | `http.js`                           | HTTP read source and request handler                                        |
 | `peer-server.js`                    | Trystero peer serving blocks from the disk store                            |
-| `peer-server-node.js`               | Node.js version of the Trystero peer                                        |
 | `peer-client.html`                  | Browser side of the Trystero peer demo                                      |
 | `package.json`, `package-lock.json` | Pinned Node.js peer dependencies                                            |
 | `serve.js`                          | Development assets and disk-backed HTTP reads                               |
 | `frontend.js`, `index.html`         | Browser demo                                                                |
-| `cli.js`                            | Legacy CLI prototype                                                        |
+| `cli.js`                            | Adds and restores files and directories using the disk store                |
 | `andfs.test.js`                     | Current automated tests                                                     |
 | `AGENTS.md`                         | Contributor workflow and guardrails                                         |
 

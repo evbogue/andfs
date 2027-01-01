@@ -1,98 +1,57 @@
-#!/usr/bin/env -S deno run --allow-read --allow-write --allow-net
+#!/usr/bin/env node
+import * as fs from 'node:fs/promises'
+import path from 'node:path'
+import process from 'node:process'
+import { createAndFS } from './andfs.js'
+import { diskStore } from './stores.js'
 
-import { parseArgs } from '@std/cli/parse-args'
-import * as path from '@std/path'
-import { ensureDir } from '@std/fs'
-import { apds } from 'https://esm.sh/gh/evbogue/apds@e091911502c46feaff8f18ec9865c23f42a7dc40/apds.js'
-import { add, get } from './andfs.js'
+const [command, target, dest = '.'] = process.argv.slice(2)
+if (!['add', 'get'].includes(command) || !target) {
+  console.error(`usage:
+  node cli.js add <path>              store a file or directory, print its manifest JSON
+  node cli.js get <manifest> [dest]   restore files from a saved manifest JSON
 
-await apds.start('myAppName')
-
-const parsed = parseArgs(Deno.args)
-const [command, target, dest] = parsed._
-const help = parsed.help || parsed.h
-
-if (help || !command) {
-  console.log(`
-usage: andfs <command> <target> [dest]
-
-commands:
-  add <path>     add a file or directory to andfs
-  get <manifest> restore files from a saved manifest JSON
-`)
-  Deno.exit(0)
+Blocks are kept in ./andfs-data, or the directory in ANDFS_DATA.`)
+  process.exit(command ? 1 : 0)
 }
 
-function showProgress(step, index, total) {
-  Deno.stdout.write(new TextEncoder().encode(`\r${step}: ${index}/${total}`))
-  if (index === total) Deno.stdout.write(new TextEncoder().encode('\n'))
-}
+const store = await diskStore(process.env.ANDFS_DATA || './andfs-data')
+const files = createAndFS({ store })
 
-async function addPath(p) {
-  const stat = await Deno.stat(p)
-  if (stat.isFile) {
-    const file = await Deno.readFile(p)
-    const manifest = await add(
-      file,
-      (prog) => showProgress('uploading chunk', prog.index, prog.total),
-    )
-    return { name: path.basename(p), manifest }
-  } else if (stat.isDirectory) {
-    const entries = []
-    for await (const entry of Deno.readDir(p)) {
-      const child = await addPath(path.join(p, entry.name))
-      entries.push(child)
-    }
-    const manifest = await add(
-      new TextEncoder().encode(JSON.stringify(entries)),
-    )
-    return { name: path.basename(p), manifest, children: entries }
-  } else {
-    throw new Error(`unsupported path: ${p}`)
+async function addPath(source) {
+  const name = path.basename(path.resolve(source))
+  const info = await fs.stat(source)
+  if (info.isFile()) {
+    const { manifestHash } = await files.add(await fs.readFile(source))
+    return { name, manifest: manifestHash }
   }
+  if (!info.isDirectory()) throw new Error(`unsupported path: ${source}`)
+  const children = []
+  for (const entry of (await fs.readdir(source)).sort()) {
+    children.push(await addPath(path.join(source, entry)))
+  }
+  return { name, children }
 }
 
-async function getManifest(node, outDir) {
-  const outPath = path.join(outDir, node.name)
+async function restore(node, directory) {
+  // Names come from a file someone else may have written.
+  if (
+    typeof node?.name !== 'string' || !node.name || /[/\\\0]/.test(node.name) ||
+    node.name === '.' || node.name === '..'
+  ) throw new Error('Invalid name in manifest')
+  const output = path.join(directory, node.name)
   if (node.children) {
-    await ensureDir(outPath)
-    for (const child of node.children) {
-      await getManifest(child, outPath)
-    }
+    await fs.mkdir(output, { recursive: true })
+    for (const child of node.children) await restore(child, output)
   } else {
-    const data = await get(
-      node.manifest,
-      (prog) => showProgress('recreating chunk', prog.index, prog.total),
-    )
-    await ensureDir(path.dirname(outPath))
-    await Deno.writeFile(outPath, data)
-    console.log(`restored file: ${outPath}`)
+    await fs.mkdir(directory, { recursive: true })
+    await fs.writeFile(output, await files.get(node.manifest))
+    console.error(`restored ${output}`)
   }
 }
 
 if (command === 'add') {
-  if (!target) {
-    console.error('please specify a path to add')
-    Deno.exit(1)
-  }
-  const tree = await addPath(target)
-  console.log(tree)
-  //console.log(JSON.stringify(tree, null, 2)) // output manifest to terminal
-  Deno.exit(0)
-} else if (command === 'get') {
-  if (!target) {
-    console.error('please specify a manifest JSON file to get')
-    Deno.exit(1)
-  }
-  if (typeof target !== 'string') {
-    console.error('manifest path must be a string')
-    Deno.exit(1)
-  }
-  const manifestText = await Deno.readTextFile(target)
-  const rootNode = JSON.parse(manifestText)
-  await getManifest(rootNode, dest || './')
-  Deno.exit(0)
+  console.log(JSON.stringify(await addPath(target), null, 2))
 } else {
-  console.error(`unknown command: ${command}`)
-  Deno.exit(1)
+  await restore(JSON.parse(await fs.readFile(target, 'utf8')), dest)
 }

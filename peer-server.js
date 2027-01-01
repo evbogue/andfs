@@ -1,19 +1,24 @@
+import { webcrypto } from 'node:crypto'
+import process from 'node:process'
 import { joinRoom } from 'trystero'
 import { RTCPeerConnection } from 'werift'
 import { createAndFS, validHash } from './andfs.js'
 import { diskStore } from './stores.js'
 
-const manifestHash = Deno.args[0]
+// Node's Web Crypto type differs from the DOM declaration.
+globalThis.crypto ??= /** @type {Crypto} */ (/** @type {unknown} */ (webcrypto))
+
+const manifestHash = process.argv[2]
 if (!validHash(manifestHash)) {
-  throw new Error('Usage: deno task peer <manifest-hash>')
+  throw new Error('Usage: npm run peer -- <manifest-hash>')
 }
 
-const store = await diskStore(Deno.env.get('ANDFS_DATA') || './andfs-data')
+const store = await diskStore(process.env.ANDFS_DATA || './andfs-data')
 const files = createAndFS({ store })
 const manifest = await files.manifest(manifestHash)
 const allowedBlocks = new Set([manifestHash, ...manifest.chunks])
-// Werift is Trystero's documented server-side connector; its constructor type
-// omits the static method that Trystero's browser-oriented type requires.
+// Werift's constructor is the documented Node connector; its declaration omits
+// the static method Trystero requires from the browser RTC type.
 const rtcPolyfill = /** @type {typeof globalThis.RTCPeerConnection} */ (
   /** @type {unknown} */ (RTCPeerConnection)
 )

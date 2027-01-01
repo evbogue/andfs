@@ -1,20 +1,21 @@
-import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
 import { apdsAndFS, createAndFS, hash, parseManifest, SIZE } from './andfs.js'
 import { memoryStore } from './stores.js'
 
 const bytes = (length) => Uint8Array.from({ length }, (_, i) => i % 251)
 
-Deno.test('uploads, verifies, and reconstructs across chunk boundaries', async () => {
+test('uploads, verifies, and reconstructs across chunk boundaries', async () => {
   const store = memoryStore()
   const fs = createAndFS({ store })
   const source = bytes(SIZE * 2 + 17)
   const result = await fs.add(source)
-  assertEquals((await fs.get(result)).length, source.length)
-  assertEquals([...await fs.get(result)], [...source])
-  assertEquals((await fs.manifest(result)).chunks.length, 3)
+  assert.deepEqual((await fs.get(result)).length, source.length)
+  assert.deepEqual([...await fs.get(result)], [...source])
+  assert.deepEqual((await fs.manifest(result)).chunks.length, 3)
 })
 
-Deno.test('reads a bounded range without reconstructing the whole file', async () => {
+test('reads a bounded range without reconstructing the whole file', async () => {
   const fs = createAndFS({ store: memoryStore() })
   const source = bytes(SIZE + 100)
   const result = await fs.add(source)
@@ -28,10 +29,10 @@ Deno.test('reads a bounded range without reconstructing the whole file', async (
     if (next.done) break
     parts.push(...next.value)
   }
-  assertEquals(parts, [...source.slice(SIZE - 4, SIZE + 8)])
+  assert.deepEqual(parts, [...source.slice(SIZE - 4, SIZE + 8)])
 })
 
-Deno.test('rejects corruption from local storage and accepts a verified source', async () => {
+test('rejects corruption from local storage and accepts a verified source', async () => {
   const good = memoryStore()
   const fs = createAndFS({ store: good })
   const result = await fs.add(bytes(80))
@@ -43,25 +44,25 @@ Deno.test('rejects corruption from local storage and accepts a verified source',
       Promise.resolve(id === manifest.chunks[0] ? original : undefined),
   }
   const recovered = createAndFS({ store: good, sources: [source] })
-  assertEquals([...await recovered.get(result.manifestHash)], [...bytes(80)])
+  assert.deepEqual([...await recovered.get(result.manifestHash)], [...bytes(80)])
 })
 
-Deno.test('rejects malformed manifests', async () => {
-  assertThrows(() => parseManifest(new TextEncoder().encode('{}')))
-  assertEquals(typeof await hash(new Uint8Array()), 'string')
+test('rejects malformed manifests', async () => {
+  assert.throws(() => parseManifest(new TextEncoder().encode('{}')))
+  assert.deepEqual(typeof await hash(new Uint8Array()), 'string')
 })
 
-Deno.test('memory store and APDS adapter retain promise and rejection behavior', async () => {
+test('memory store and APDS adapter retain promise and rejection behavior', async () => {
   const store = memoryStore()
   const put = store.put('example', new Uint8Array([1]))
   assert(put instanceof Promise)
-  assertEquals(await put, undefined)
+  assert.deepEqual(await put, undefined)
   const get = store.get('example')
   const has = store.has('example')
   assert(get instanceof Promise)
   assert(has instanceof Promise)
-  assertEquals(await get, new Uint8Array([1]))
-  assertEquals(await has, true)
+  assert.deepEqual(await get, new Uint8Array([1]))
+  assert.deepEqual(await has, true)
 
   const failure = new Error('copy failed')
   class BrokenBytes extends Uint8Array {
@@ -72,7 +73,7 @@ Deno.test('memory store and APDS adapter retain promise and rejection behavior',
   }
   const rejected = store.put('broken', new BrokenBytes())
   assert(rejected instanceof Promise)
-  await assertRejects(() => rejected, Error, 'copy failed')
+  await assert.rejects(rejected, /copy failed/)
 
   const textBlocks = new Map()
   const adapter = apdsAndFS({
@@ -85,5 +86,5 @@ Deno.test('memory store and APDS adapter retain promise and rejection behavior',
   assert(adapter instanceof Promise)
   const fs = await adapter
   const added = await fs.add(new Uint8Array([2, 3]))
-  assertEquals(await fs.get(added), new Uint8Array([2, 3]))
+  assert.deepEqual(await fs.get(added), new Uint8Array([2, 3]))
 })
